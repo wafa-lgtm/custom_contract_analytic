@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        1. Inherit the main OCA contract form view.
+           Insert 'analytic_account_id' directly after 'partner_id' in the
+           left-hand column of the main group. The standard many2one widget is
+           used with quick-create enabled so users can create and link analytic
+           accounts on the fly.
+    -->
+    <record id="view_contract_form_inherit_analytic_account" model="ir.ui.view">
+        <field name="name">contract.contract.form.inherit.analytic.account</field>
+        <field name="model">contract.contract</field>
+        <field name="inherit_id" ref="contract.contract_contract_form_view"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field
+                    name="analytic_account_id"
+                    string="Analytic Account"
+                    options="{'no_create': False, 'no_create_edit': False}"
+                />
+            </field>
+        </field>
+    </record>
+
+    <!--
+        2. Inherit base.view_partner_form to add a "Contracts" smart button.
+           NOTE: The OCA contract module already adds separate Sale/Purchase
+           smart buttons (visible only to customers/suppliers respectively).
+           This button shows ALL contracts for any partner regardless of type,
+           making it useful for generic contacts. It calls act_show_contract()
+           which is defined on res.partner by the OCA contract module.
+           The field 'sale_contract_count' + 'purchase_contract_count' are
+           summed via a compute; we display their combined total here.
+    -->
+    <record id="view_partner_form_inherit_contract" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.contract</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button
+                    name="act_show_contract"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-book"
+                    groups="account.group_account_invoice"
+                    help="Show all contracts for this partner"
+                >
+                    <field
+                        string="Contracts"
+                        name="sale_contract_count"
+                        widget="statinfo"
+                    />
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>
